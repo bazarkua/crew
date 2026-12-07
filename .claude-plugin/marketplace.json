@@ -7,7 +7,7 @@
       "name": "crew",
       "source": "./",
       "description": "Core rules for how coding agents talk and reason, plus four skills: code, review, explain and write.",
-      "version": "1.2.0"
+      "version": "1.3.0"
     }
   ]
 }

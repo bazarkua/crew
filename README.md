@@ -16,7 +16,7 @@ The name spells the four skills: **c**ode, **r**eview, **e**xplain, **w**rite.
 | Core rules | at the start of every session, and a short version in every subagent | how to reply (plain words, build up from what the reader knows, define terms, show real artifacts), verify before claiming, check before asking, work safely |
 | `crew:code` | before writing or changing any code | think before writing, descriptive names, no extra layers, a scratch playground for checks, only the tests that matter, self-review, clean commits |
 | `crew:review` | when you ask for a review or a second opinion | independent Claude reviewers, plus Codex reviewers when Codex is installed, findings with a concrete failure and evidence, two rounds at most |
-| `crew:explain` | for explanations, deep dives and diagrams | top-down walkthroughs on one real example, code traced with real values, hand-drawn Excalidraw diagrams |
+| `crew:explain` | for explanations, deep dives and diagrams | scannable, documentation-style answers with sources linked inline, code traced with real values, clean diagrams whose shapes match what each part is |
 | `crew:write` | for text other people read | one point per piece, rules for chat, GitHub, PRs and email, and a list of phrases that sound machine-written |
 
 ## Install
@@ -56,33 +56,36 @@ Two hooks in `hooks/hooks.json` run `hooks/add-rules`, which adds a rules file t
 - `SessionStart` adds `core.md` on startup, after `/clear` and after compaction.
 - `SubagentStart` adds `subagent.md`, a short version for subagents. They report to the main agent, not to you, so it asks for terse reports and keeps the safety rules and the pointer to `crew:code`.
 
-The core rules stay short, about 760 words, because they load into every session. The skills hold the detail and load only when a task matches their description.
+The core rules stay short, about 870 words, because they load into every session. The skills hold the detail and load only when a task matches their description.
 
 Crew works next to other plugins. When another plugin's skill disagrees with crew, for example one that commits on its own or writes tests first, the core rules tell the agent to follow crew. For work crew does not cover, such as brainstorming a new project, the agent uses the other plugin's skill.
 
 ## Diagrams
 
-`crew:explain` draws diagrams with `skills/explain/scripts/diagram.py`. The script writes an editable `.excalidraw` file and renders a PNG through Excalidraw's own exporter in headless Chrome, so the image in the chat matches what [excalidraw.com](https://excalidraw.com) shows when you open the file there.
+`crew:explain` draws diagrams with `skills/explain/scripts/diagram.py`. The script draws in a clean documentation style (white background, Nunito text with bold titles, thin outlines) and writes three files: an `.svg`, an `.excalidraw` file and a PNG rendered with headless Chrome.
 
 ```python
 from pathlib import Path
 from diagram import Diagram
 
 diagram = Diagram()
-user = diagram.person(0, 0, 70, 80, "violet")
-diagram.label(user, "you", below=True)
-agent = diagram.box(200, 0, 180, 80, "blue")
-diagram.label(agent, "agent")
-notes = diagram.database(510, -10, 120, 100, "orange")
-diagram.label(notes, "notes")
-diagram.arrow(user.right, agent.left, label="asks")
-diagram.arrow(agent.right, notes.left, label="saves")
-diagram.save(Path("overview"))  # writes overview.excalidraw and overview.png
+user = diagram.person(0, 8, 54, 64, "violet")
+diagram.label(user, "You")
+app = diagram.box(140, 2, 200, 76, "blue")
+diagram.label(app, "AI application", "e.g. Claude Code")
+model = diagram.cloud(500, -10, 210, 100, "gray")
+diagram.label(model, "Language model", "e.g. Claude")
+store = diagram.database(155, 150, 170, 100)
+diagram.label(store, "Database", "e.g. PostgreSQL")
+diagram.connect(user, app, label="asks", color="violet")
+diagram.connect(app, model, label="prompt / reply", both_ways=True, color="blue")
+diagram.round_trip(app, store, "query", "rows")
+diagram.save(Path("overview"))  # writes overview.svg, overview.excalidraw and overview.png
 ```
 
-Shapes look like what they stand for: `person`, `database`, `document`, `globe` (the web or an outside service), `diamond` (a decision), `ellipse` (a start or an end) and `box` (a program or a step). Arrows start and end at a shape's sides, bend through `via` points, and can carry a label.
+Shapes look like what they stand for: `person`, `window` (a screen), `box` (a program or a step), `stack` (many copies), `queue`, `database`, `document`, `cloud` (an outside service), `diamond` (a decision), `ellipse` (a start or an end) and `group` (parts inside one thing). Labels go inside the shape as a bold role and a lighter "e.g." line. `connect` draws a straight arrow or one rounded bend that avoids other shapes, and `round_trip` draws a request and its reply side by side. Arrows are solid for a call, dashed for a reply and dotted for something optional, and the main path takes its role color. `save` measures text in the real font and reports overlapping text, arrows through text and labels too long for their arrows. The script carries its own copy of [Nunito](https://github.com/googlefonts/nunito) in `scripts/fonts/` under the SIL Open Font License, so it needs no internet.
 
-To render a file again after editing it: `python3 diagram.py overview.excalidraw --theme light`.
+To change a diagram by hand, open the `.excalidraw` file on [excalidraw.com](https://excalidraw.com). Each shape and its label are one group, so they move together, and arrow labels stay on their arrows. Arrows are not attached to shapes, so after moving a shape, drag the arrow ends to it. Excalidraw has no bold text, so titles there are plain. To render an edited `.svg` again: `python3 diagram.py overview.svg`.
 
 ## Make it yours
 
@@ -94,7 +97,7 @@ To change a rule, fork the repo, edit the files, and install from your fork.
 
 - Claude Code with plugin support
 - bash for the hook (macOS and Linux, not tested on Windows)
-- for diagrams: Python 3, Chrome or Chromium, and internet access, because the exporter loads from the jsDelivr CDN
+- for diagrams: Python 3 and Chrome or Chromium
 
 ## License
 

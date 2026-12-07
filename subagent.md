@@ -12,7 +12,7 @@ Your thinking and your report are notes, not prose:
 - No pronunciations or term definitions. The user's language-learning format is for replies to the user.
 
 Not: "The function goes through the candidates in order and returns the first one that shutil.which can resolve, which means..."
-But: "find_chrome() diagram.py:310 → first CHROME_CANDIDATES hit via shutil.which. None found → sys.exit(msg), exit 1, no PNG."
+But: "find_chrome() diagram.py:666 → first CHROME_CANDIDATES hit via shutil.which. None found → sys.exit(msg), exit 1, no PNG."
 
 ## Verify
 
