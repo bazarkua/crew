@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 # Adds crew's core rules to a session or subagent, so they apply before any skill loads.
-# The hook event name comes as the first argument. Uses only bash builtins: a startup
-# hook can run before PATH is set up.
+# The first argument names the Claude Code hook event, or "cursor" for Cursor's format.
+# Uses only bash builtins: a startup hook can run before PATH is set up.
 set -euo pipefail
 
 event="$1"
-IFS= read -r -d '' core < "${CLAUDE_PLUGIN_ROOT}/core.md" || true
+plugin_root="${CLAUDE_PLUGIN_ROOT:-${CURSOR_PLUGIN_ROOT:-${0%/hooks/*}}}"
+IFS= read -r -d '' core < "${plugin_root}/core.md" || true
 core="${core//\\/\\\\}"
 core="${core//\"/\\\"}"
 core="${core//$'\t'/\\t}"
 core="${core//$'\r'/\\r}"
 core="${core//$'\n'/\\n}"
-printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "$event" "$core"
+if [[ "$event" == cursor ]]; then
+  printf '{"additional_context":"%s"}\n' "$core"
+else
+  printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "$event" "$core"
+fi

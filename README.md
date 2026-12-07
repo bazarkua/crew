@@ -32,6 +32,23 @@ Then start a new session. The core rules load when a session starts, so a sessio
 
 From a terminal, the same steps are `claude plugin marketplace add bazarkua/crew` and `claude plugin install crew@crew`.
 
+### Codex
+
+```
+codex plugin marketplace add bazarkua/crew
+codex plugin add crew@crew
+```
+
+Codex plugins have no start-up hook, so the core rules need one more step. Clone this repo and add a line to `~/.codex/AGENTS.md`:
+
+```
+Before your first reply in a session, read <path to your clone>/core.md and follow it.
+```
+
+### Cursor
+
+The repo includes a `.cursor-plugin` manifest and a `sessionStart` hook for Cursor. This path is not tested yet.
+
 ## How it works
 
 Two hooks in `hooks/hooks.json` run `hooks/add-core`, which adds `core.md` to the agent's context:

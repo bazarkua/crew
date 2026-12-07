@@ -1,0 +1,20 @@
+{
+  "name": "crew",
+  "version": "1.1.0",
+  "description": "Core rules for how coding agents talk and reason, plus four skills: code, review, explain and write.",
+  "author": { "name": "Adilbek Bazarkulov", "url": "https://github.com/bazarkua" },
+  "homepage": "https://github.com/bazarkua/crew",
+  "repository": "https://github.com/bazarkua/crew",
+  "license": "MIT",
+  "keywords": ["skills", "communication", "code-quality", "review", "writing", "diagrams"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "crew",
+    "shortDescription": "Core rules and four skills: code, review, explain and write",
+    "longDescription": "Use crew so agents explain clearly, check their claims, write clean code, run outside reviews and write text that sounds human.",
+    "developerName": "Adilbek Bazarkulov",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://github.com/bazarkua/crew"
+  }
+}
