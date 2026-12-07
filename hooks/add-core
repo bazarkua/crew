@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Adds crew's core rules to a session or subagent, so they apply before any skill loads.
+# The hook event name comes as the first argument. Uses only bash builtins: a startup
+# hook can run before PATH is set up.
+set -euo pipefail
+
+event="$1"
+IFS= read -r -d '' core < "${CLAUDE_PLUGIN_ROOT}/core.md" || true
+core="${core//\\/\\\\}"
+core="${core//\"/\\\"}"
+core="${core//$'\t'/\\t}"
+core="${core//$'\r'/\\r}"
+core="${core//$'\n'/\\n}"
+printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "$event" "$core"

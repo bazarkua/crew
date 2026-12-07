@@ -1,0 +1,13 @@
+{
+  "name": "crew",
+  "owner": { "name": "Adilbek Bazarkulov", "url": "https://github.com/bazarkua" },
+  "description": "The crew plugin: core rules and four skills for coding agents.",
+  "plugins": [
+    {
+      "name": "crew",
+      "source": "./",
+      "description": "Core rules for how coding agents talk and reason, plus four skills: code, review, explain and write.",
+      "version": "1.0.0"
+    }
+  ]
+}
