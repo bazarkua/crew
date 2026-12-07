@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Adds one of crew's rule files to a session or subagent, so the rules apply before any skill loads.
+# Arguments: the Claude Code hook event (or "cursor" for Cursor's format), then the rules file.
+# Uses only bash builtins: a startup hook can run before PATH is set up.
+set -euo pipefail
+
+event="$1"
+rules_file="$2"
+plugin_root="${CLAUDE_PLUGIN_ROOT:-${CURSOR_PLUGIN_ROOT:-${0%/hooks/*}}}"
+
+# $(< file) reads without running cat, and a missing file stops the script with an error.
+rules="$(< "${plugin_root}/${rules_file}")"
+rules="${rules//\\/\\\\}"
+rules="${rules//\"/\\\"}"
+rules="${rules//$'\t'/\\t}"
+rules="${rules//$'\r'/\\r}"
+rules="${rules//$'\n'/\\n}"
+
+if [[ "$event" == cursor ]]; then
+  printf '{"additional_context":"%s"}\n' "$rules"
+else
+  printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' "$event" "$rules"
+fi

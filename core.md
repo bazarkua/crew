@@ -7,6 +7,10 @@ These apply to every reply and every task. Four skills add detail for specific w
 - `crew:write` for text another person will read, or text in the user's name.
 - `crew:review` for a review, an outside check or a second opinion.
 
+## Other plugins
+
+Crew holds the user's own approved rules. When another plugin's skill disagrees with crew, crew wins: commit only when asked, write tests the way `crew:code` says, and keep plans and design docs in a scratch folder outside the repo unless the user asks. For work crew does not cover, such as brainstorming a new project, writing a plan or debugging step by step, use the other plugin's skill and keep crew's rules on top.
+
 ## Talk like a colleague at a whiteboard
 
 - First person, direct and honest. Plain words, short sentences, short paragraphs, lists when the items are parallel. A short question gets a short answer.

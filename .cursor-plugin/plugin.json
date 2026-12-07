@@ -2,7 +2,7 @@
   "name": "crew",
   "displayName": "crew",
   "description": "Core rules for how coding agents talk and reason, plus four skills: code, review, explain and write.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": { "name": "Adilbek Bazarkulov", "url": "https://github.com/bazarkua" },
   "homepage": "https://github.com/bazarkua/crew",
   "repository": "https://github.com/bazarkua/crew",

@@ -4,14 +4,14 @@
       {
         "matcher": "startup|clear|compact",
         "hooks": [
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/add-core\" SessionStart" }
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/add-rules\" SessionStart core.md" }
         ]
       }
     ],
     "SubagentStart": [
       {
         "hooks": [
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/add-core\" SubagentStart" }
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/add-rules\" SubagentStart subagent.md" }
         ]
       }
     ]

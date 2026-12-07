@@ -41,14 +41,20 @@ sys.path.insert(0, "<this skill's folder>/scripts")
 from diagram import Diagram
 
 diagram = Diagram()
-diagram.box(0, 0, 200, 80, "blue")
-diagram.text(100, 25, "Interface", 22, "blue")
-diagram.arrow((210, 40), (300, 40))
+user = diagram.person(0, 0, 70, 80, "violet")
+diagram.label(user, "you", below=True)
+agent = diagram.box(200, 0, 180, 80, "blue")
+diagram.label(agent, "agent")
+notes = diagram.database(510, -10, 120, 100, "orange")
+diagram.label(notes, "notes")
+diagram.arrow(user.right, agent.left, label="asks")
+diagram.arrow(agent.right, notes.left, label="saves")
 print(diagram.save(Path("<scratch folder>/overview")))  # the PNG's absolute path
 ```
 
 - Show the PNG in the chat as a Markdown image with its absolute path, and give the `.excalidraw` path. Publish a page only when the user asks for a link to share. Dragging that file onto excalidraw.com keeps it editable with no upload. Make a share link only when asked, since that uploads a copy.
 - `python3 scripts/diagram.py <file>.excalidraw [--theme light]` renders an edited file again.
+- Draw each thing as what it is: `person` for a user or a team, `database` for stored data, `document` for a file or a report, `globe` for the web or an outside service, `diamond` for a decision, `ellipse` for a start or an end, and `box` for a program or a step. Each call returns the shape: start and end arrows at its sides (`user.right`, `agent.left`), put words in or under it with `label`, bend an arrow around other shapes with `via` points, and name an arrow with its `label`. A labeled arrow needs about 120 pixels of length.
 - One question per diagram, with a one-line caption that states its point. The overview names systems and roles in plain words: no function names or line numbers.
 - Build up: the first diagram is the core picture, and each next one is the same picture with one new layer, the old parts in the same places.
 - Tie each color to one side or role across all diagrams (`text`, `gray`, `blue`, `orange`, `violet`), and say what each means.
