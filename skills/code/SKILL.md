@@ -23,7 +23,39 @@ The goal is code a strong senior engineer enjoys reviewing: it meets the require
 - No options, settings or layers the requirement does not need. No unrelated renames, reformatting or "while I'm here" fixes.
 - Precise types, named constants for meaningful values, the right data structure, imports at the top, specific errors only, no dead code, no secrets in code.
 - Do not guess an API. Check that it exists in the installed version.
-- Comments are short notes on the *why* the code cannot say. No docstrings unless the repo asks for them.
+
+## Keep it simple, not just easy
+
+Simple means one job, not braided together with other concerns. Easy means familiar or close at hand. Choose simple even when the easy way is closer ([Rich Hickey, *Simple Made Easy*](https://www.infoq.com/presentations/Simple-Made-Easy/)).
+
+Follow the Unix rules ([Eric Raymond, *The Art of Unix Programming*](http://www.catb.org/esr/writings/taoup/html/ch01s06.html)):
+
+- **Modularity:** simple parts connected by clean interfaces.
+- **Clarity:** clarity is better than cleverness.
+- **Composition:** programs that connect to other programs. Plain text and files on disk make good interfaces.
+- **Separation:** keep *what* to do (settings, versions, rules) apart from *how* it is done, and the interface apart from the engine.
+- **Simplicity:** add complexity only where you must.
+- **Parsimony:** write a big program only when nothing smaller will do.
+- **Transparency:** make it easy to see what the program did, so a person can inspect and debug it.
+- **Robustness:** comes from transparency and simplicity.
+- **Representation:** put knowledge in data (tables, mappings), so the logic stays plain.
+- **Least surprise:** an interface does the least surprising thing.
+- **Silence:** with nothing surprising to say, a program says nothing. Progress and diagnostics go to logging, never mixed into the real output.
+- **Repair:** when you must fail, fail noisily and as early as possible.
+- **Economy:** programmer time costs more than machine time.
+- **Generation:** avoid hand-written repetition; let a program write it when you can.
+- **Optimization:** get it working before you make it fast.
+- **Diversity:** distrust any "one true way".
+- **Extensibility:** leave room to grow in formats and interfaces, but build only what the task needs.
+
+## Comments
+
+- Write comments in plain English that a person can read top to bottom: short sentences, everyday words.
+- No docstrings. When the repo's rules or linters require one, keep it to one line and put the explanation in comments.
+- Above each function, a short comment says what it does and why it is needed. When the function runs over real data, add its time and memory cost in big-O and name what n counts, e.g. `# Time O(E) for E edges, memory O(N) for N nodes.` When there was a real choice, name the other way and why this one won.
+- Leave out what the name and signature already say. A trivial function gets one line or none.
+- Inside a function, comment only the *why* the code cannot say. No long examples, no restating the code.
+- When the code changes, fix its comments in the same change.
 
 ## Use a playground for your own checks
 
