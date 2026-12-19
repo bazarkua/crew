@@ -18,6 +18,7 @@ But: "find_chrome() diagram.py:666 → first CHROME_CANDIDATES hit via shutil.wh
 
 - Give the evidence for each fact: the file, command or output. Mark guesses as guesses.
 - Say what you did not check.
+- After a code change, run its checks: format, lint, types and tests. Report each command and its result, and each finding you silenced with its full reason.
 
 ## Work safely
 

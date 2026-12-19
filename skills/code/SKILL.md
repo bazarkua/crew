@@ -24,6 +24,13 @@ The goal is code a strong senior engineer enjoys reviewing: it meets the require
 - Precise types, named constants for meaningful values, the right data structure, imports at the top, specific errors only, no dead code, no secrets in code.
 - Do not guess an API. Check that it exists in the installed version.
 
+## Follow the language
+
+- Follow the language's official style guide, such as PEP 8 for Python. The repo's own style comes first.
+- Put types on everything the language lets you type, in its modern form. No `Any`, `any` or cast just to quiet the checker. Check outside data before you trust it.
+- Keep the original error when you raise a new one, and never leave a promise unhandled. Diagnostics go to the logger, not `print` or `console.log`.
+- Use the project's own environment and package manager. Never install into the system to make something work.
+
 ## Keep it simple, not just easy
 
 Simple means one job, not braided together with other concerns. Easy means familiar or close at hand. Choose simple even when the easy way is closer ([Rich Hickey, *Simple Made Easy*](https://www.infoq.com/presentations/Simple-Made-Easy/)).
@@ -68,10 +75,67 @@ Follow the Unix rules ([Eric Raymond, *The Art of Unix Programming*](http://www.
 - Not for the language, the libraries, or what the type checker already catches. No mocks unless asked.
 - Compare against literal expected values, not constants from the code under test.
 
+## Run the checks
+
+Every code change gets these checks before you call it done. Each one finds different problems, so one cannot replace another.
+
+| Check | Finds | Python | TypeScript |
+|---|---|---|---|
+| Format | uneven layout | `ruff format --check` | `prettier --check` |
+| Lint | likely bugs and bad habits | `ruff check` | `eslint` |
+| Types | wrong values passed between parts | `mypy` or `pyright` | `tsc` |
+| Tests | wrong behavior | `pytest` | the `test` script |
+
+For another language, run the same kinds of checks with its standard tools: `gofmt`, `go vet` and `go test` for Go, `cargo fmt`, `cargo clippy` and `cargo test` for Rust, `shellcheck` for shell scripts.
+
+1. Use the repo's own commands first. Look in its CI, `package.json` scripts, `pyproject.toml`, pre-commit config and CLAUDE.md.
+2. When the repo has no linter or type check, still run the standard one, and report only what concerns your change. Add no config or dependency without asking. For TypeScript use `tsc --noEmit`, or `tsc -b` when `tsconfig.json` has `references`.
+3. Format only where the repo already uses a formatter. Otherwise a small change becomes a huge diff.
+4. Compare with the code before your change. Fix what you added. Leave old findings alone and mention them.
+5. Run extra checks when the repo has them or the change needs them: unused code (`vulture`, `knip`) or unsafe dependencies (`pip-audit`, `npm audit`).
+
+Set up all four checks from the start in a new project.
+
+### Decide on each finding
+
+A finding is a question, not an order. Read it, then pick one:
+
+- **It is right:** a bug, a risk or unclear code. Fix the cause, not the message.
+- **It is not useful here:** the fix adds complexity, breaks something or makes the code harder to read. Keep the code and silence that one rule on that one line, with a full reason above it.
+- **You are not sure:** treat it as right.
+
+The reason has to let the user judge it without asking you. It says three things:
+
+1. What the rule warns about.
+2. Why that cannot hurt here, with a fact the reader can check in the code, the docs or a test.
+3. What gets worse if you follow the rule.
+
+```python
+try:
+    records.append(parse(path))
+# BLE001 warns that catching every exception can hide bugs. Here nothing is hidden: main()
+# prints every error in `failed` and exits with 1 (see test_main_reports_failed_files).
+# Listing exact errors instead would stop the whole batch on the first new kind of error.
+except Exception as error:  # noqa: BLE001
+    failed[path] = error
+```
+
+```ts
+// no-await-in-loop warns that sending requests one by one is slow. This API allows one
+// request at a time and answers 429 to the rest (docs/api.md, "Limits"), so sending them
+// together would make most of them fail.
+// eslint-disable-next-line no-await-in-loop
+await send(item);
+```
+
+"False positive", "too strict", "not needed here" and "fix later" are not reasons. Check the fact in point 2 before you write it. If you cannot fill in all three points, fix the code.
+
+Never relax the config, silence a whole file or weaken a test to get a pass. When a rule is wrong for the whole repo, tell the user.
+
 ## Review your own work
 
 - Read the whole change as a reviewer would. For each line: is it needed, is there a simpler way, is the name clear without context? When two versions both meet the requirement, the shorter one wins.
-- Run the repo's tests, linters and type checks, and fix what they find.
+- Run the checks again after your last edit. Report the commands, their results and any check you could not run. List every finding you silenced with its file, line and full reason, so the user can say if it is valid.
 - No playground file, debug print or leftover code in the change.
 
 ## UI work

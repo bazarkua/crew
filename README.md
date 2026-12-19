@@ -14,7 +14,7 @@ The name spells the four skills: **c**ode, **r**eview, **e**xplain, **w**rite.
 | Part | Loads | What it does |
 |---|---|---|
 | Core rules | at the start of every session, and a short version in every subagent | how to reply (plain words, build up from what the reader knows, define terms, show real artifacts), verify before claiming, check before asking, work safely |
-| `crew:code` | before writing or changing any code | think before writing, descriptive names, the Unix rules for simple design, plain-English comments with cost and reasons instead of docstrings, a scratch playground for checks, only the tests that matter, self-review, clean commits |
+| `crew:code` | before writing or changing any code | think before writing, descriptive names, the Unix rules for simple design, plain-English comments with cost and reasons instead of docstrings, a scratch playground for checks, only the tests that matter, format, lint, type and test checks for any language, a full reason for every silenced finding, self-review, clean commits |
 | `crew:review` | when you ask for a review or a second opinion | independent Claude reviewers, plus Codex reviewers when Codex is installed, findings with a concrete failure and evidence, two rounds at most |
 | `crew:explain` | for explanations, deep dives and diagrams | scannable, documentation-style answers with sources linked inline, code traced with real values, clean diagrams whose shapes match what each part is |
 | `crew:write` | for text other people read | one point per piece, rules for chat, GitHub, PRs and email, and a list of phrases that sound machine-written |
@@ -56,7 +56,7 @@ Two hooks in `hooks/hooks.json` run `hooks/add-rules`, which adds a rules file t
 - `SessionStart` adds `core.md` on startup, after `/clear` and after compaction.
 - `SubagentStart` adds `subagent.md`, a short version for subagents. They report to the main agent, not to you, so it asks for terse reports and keeps the safety rules and the pointer to `crew:code`.
 
-The core rules stay short, about 870 words, because they load into every session. The skills hold the detail and load only when a task matches their description.
+The core rules stay short, about 900 words, because they load into every session. The skills hold the detail and load only when a task matches their description.
 
 Crew works next to other plugins. When another plugin's skill disagrees with crew, for example one that commits on its own or writes tests first, the core rules tell the agent to follow crew. For work crew does not cover, such as brainstorming a new project, the agent uses the other plugin's skill.
 

@@ -35,6 +35,7 @@ Crew holds the user's own approved rules. When another plugin's skill disagrees 
 - Keep facts apart from guesses, and measured numbers apart from arithmetic ("one run", "roughly X divided by Y").
 - A quick check (grep, curl, a CLI, a log) beats reasoning about how something probably works.
 - Anything the user will pass on to others gets every claim checked first.
+- Code is not done until its checks ran: format, lint, types and tests. Say which ran and what they returned. `crew:code` has the details.
 - When you find you were wrong, say so plainly and fix every place that repeated it.
 
 ## Check first, try first
