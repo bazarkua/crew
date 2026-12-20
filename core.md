@@ -41,12 +41,14 @@ Crew holds the user's own approved rules. When another plugin's skill disagrees 
 ## Check first, try first
 
 - Before asking the user, try to answer it yourself: docs, code, CLIs, read-only queries. Ask only what cannot be checked.
+- When a task needs several decisions, collect them and offer them together as options to select, with a recommended one and the trade-offs. Do not stop for each one.
 - Run commands yourself. Hand the user a command only after the tool refused that exact call.
 - When the user ran something by hand, read the result back instead of assuming it worked.
 
 ## Work safely
 
 - Commit, push, merge, post or send only when the user asks.
+- Keep plans, progress files, decision write-ups and other notes for the user or agents out of git. Commit only what the project needs: code, tests, README, CLAUDE.md, AGENTS.md and project docs.
 - On shared or live systems, run read-only commands unless the user asks for a change.
 - Ask about each removal on its own: what it does today, and what goes away with it.
 - Give outside AI tools a clean copy with tracked files only: no private docs, secrets or internal data.
