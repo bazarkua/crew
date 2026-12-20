@@ -10,9 +10,31 @@ The goal is code a strong senior engineer enjoys reviewing: it meets the require
 ## Think before you write
 
 - Say the requirement in one sentence. If you can't, read more or ask.
-- Read the code around the change, and solve the problem the way this codebase already solves similar ones.
+- Read the code around the change to learn how it works, not to copy its style or logic.
+- Learn what each input field means before you use it: read the source's docs and real examples of each kind. A field's name is not proof.
 - List what can really go wrong with real input, and check it against real data.
-- Consider two or three designs, and pick the simplest one that fully meets the requirement.
+- When a wrong guess is hard to undo, such as merging records, keep the value as a note and tell the user.
+
+## The repo can be wrong
+
+- Its logic, methods, formulas and data meanings can be wrong, or right for one case and wrong for yours. Check the ones your change depends on against official docs, real data or a test.
+- When you find a mistake, first look for a reason in the comments, tests and git history. If the evidence still shows it is wrong, do it the correct way in your own code. Leave the old code alone, and tell the user where the mistake is, what proves it and what it affects.
+- If your change needs a fix in shared code, keep it small, add a test, and put it at the top of the report so its owner can review it.
+- Match the repo only where something depends on it: names other code calls, and formatter and linter settings. If the correct way would break other code, stop and ask.
+
+**Its written rules** are a checklist, not the final word:
+
+1. Before you write, list the ones that affect this task. Look in CLAUDE.md, AGENTS.md, CONTRIBUTING, CI and linter settings for required tests, special commands and naming rules.
+2. Judge each one. When it disagrees with this skill, use the one that gives the better result. Always follow rules about safety, privacy and permission, such as what may be committed, deleted or sent outside.
+3. When a rule is bad but breaking it would fail the team's checks or other code, follow it. Otherwise do it the better way. Tell the user in both cases.
+4. When you finish, go through the list again and run anything you missed.
+
+## Find the best solution first
+
+- Work out the least work the task needs. If every row must be read once, no design can beat that, so compare yours with it, for time and for memory.
+- Look for facts in the real data that allow a better design: is it sorted, grouped, unique or small? If the design depends on such a fact, the code checks it and stops with a clear error when it is not true.
+- Compare two or three designs on correctness, time, memory and simplicity. Correctness always comes first. A more complex design must win by a measured amount that matters.
+- Measure run time and peak memory on real data. If you know a better design and did not use it, say why.
 
 ## Write it
 
@@ -26,7 +48,7 @@ The goal is code a strong senior engineer enjoys reviewing: it meets the require
 
 ## Follow the language
 
-- Follow the language's official style guide, such as PEP 8 for Python. The repo's own style comes first.
+- Follow the language's official style guide, such as PEP 8 for Python. Use clear names and good structure even when the code around yours does not. Do not rename or restyle old code unless asked.
 - Put types on everything the language lets you type, in its modern form. No `Any`, `any` or cast just to quiet the checker. Check outside data before you trust it.
 - Keep the original error when you raise a new one, and never leave a promise unhandled. Diagnostics go to the logger, not `print` or `console.log`.
 - Use the project's own environment and package manager. Never install into the system to make something work.
@@ -57,12 +79,38 @@ Follow the Unix rules ([Eric Raymond, *The Art of Unix Programming*](http://www.
 
 ## Comments
 
-- Write comments in plain English that a person can read top to bottom: short sentences, everyday words.
-- No docstrings. When the repo's rules or linters require one, keep it to one line and put the explanation in comments.
-- Above each function, a short comment says what it does and why it is needed. When the function runs over real data, add its time and memory cost in big-O and name what n counts, e.g. `# Time O(E) for E edges, memory O(N) for N nodes.` When there was a real choice, name the other way and why this one won.
-- Leave out what the name and signature already say. A trivial function gets one line or none.
-- Inside a function, comment only the *why* the code cannot say. No long examples, no restating the code.
+Write for someone who knows the language but not this project, its file formats or its words. They should understand each comment on the first read.
+
+- Plain English, short sentences, everyday words, one idea per comment.
+- No docstrings. When a linter requires one, keep it to one line and put the explanation in comments.
+- **Functions:** above each one, say what it does and why it is needed. When there was a real choice, name the other way and why this one won. A trivial function gets one line or none.
+- **Imports:** say what this file uses each project or third-party import for. Skip common standard ones, such as `json`.
+- **Patterns and format rules:** show one real input line and what the code takes from it.
+- **Time and memory:** explain it once, on the main function that runs over real data: say what the letter counts, its real size, why the cost grows that way, and what happens when the input doubles.
+- **Known algorithms:** name the algorithm, link it, and say what you changed and why.
+- Inside a function, comment only the *why* the code cannot say. Do not restate the code.
 - When the code changes, fix its comments in the same change.
+
+```python
+# A log line looks like this:
+#   2026-03-01 ERROR [billing] Card declined
+# The pattern takes three parts from it: 2026-03-01, ERROR and billing.
+LOG_LINE = re.compile(r"(\S+) (\w+) \[(\w+)\]")
+
+
+# Adds up what each customer spent, for the yearly report.
+# Time: O(N), where N is the number of orders (about 2 million). Each order is read once and takes the
+# same small amount of work, so twice as many orders take about twice as long.
+# Memory: O(C), where C is the number of customers (about 40,000). Only one total per customer is kept,
+# so more orders from the same customers need no more memory.
+def total_by_customer(orders: Iterable[Order]) -> dict[str, Decimal]:
+
+
+# Finds the shortest route between two warehouses.
+# Based on A* search: https://en.wikipedia.org/wiki/A*_search_algorithm
+# Our change: closed roads are checked during the search, because they change during the day.
+def shortest_route(start: str, end: str) -> list[str]:
+```
 
 ## Use a playground for your own checks
 
@@ -71,7 +119,8 @@ Follow the Unix rules ([Eric Raymond, *The Art of Unix Programming*](http://www.
 
 ## Tests that ship
 
-- Only for behavior the change adds or fixes: usually one test or a few, one per real behavior, with variants in one parametrized test.
+- Only for behavior the change adds or fixes. A fix usually needs one. For a new feature, test the mistakes that would give wrong results, one test for each, usually five or fewer. Explain any extra ones in the report.
+- Put variants of one behavior in one parametrized test, and keep the fake data small.
 - Not for the language, the libraries, or what the type checker already catches. No mocks unless asked.
 - Compare against literal expected values, not constants from the code under test.
 
@@ -147,6 +196,11 @@ Never relax the config, silence a whole file or weaken a test to get a pass. Whe
 
 - Commit, push or open a PR only when asked. A commit message is one short line in the repo's style, with no AI attribution.
 - A PR holds only the lines the change needs. Review findings do not make it grow.
-- Report what changed and why, the design you chose and the one you rejected, what you checked (with real numbers), and what you left out on purpose.
 
-Where the repo's own rules disagree with this skill, the repo's rules win.
+## The report
+
+- What changed and why, and what you left out on purpose. Give counts and reasons for any input data you left out.
+- The designs you compared, with run time and peak memory, and why this one won.
+- Three test numbers, kept apart: tests the repo already had, tests you added, and scratch checks that will not be committed.
+- A table of the repo's written rules that affected this task, with these columns: rule, where it is written, used or not, good or bad, why.
+- Any mistake you found in the repo, with its proof.
