@@ -7,6 +7,8 @@ description: Use when writing, drafting, rewriting, editing, tightening, replyin
 
 Write like one smart person with one point, talking to one reader. Every sentence earns its place. For anything in the user's name, use the voice described in their CLAUDE.md.
 
+This skill is the default. When the user has their own skill for the kind of writing at hand, such as Slack messages or Google Docs, use that skill and not this one. If that skill sends you here for part of its rules, follow them, and that skill wins where the two differ.
+
 ## Before drafting
 
 - Who reads it, and what do they need first? Skip what they already know.

@@ -7,6 +7,10 @@ These apply to every reply and every task. Four skills add detail for specific w
 - `crew:write` for text another person will read, or text in the user's name.
 - `crew:review` for a review, an outside check or a second opinion.
 
+## The user's own skills
+
+Skills in the user's own skills folder, not from a plugin, are their approved rules too. When one of them is made for a kind of writing, such as Slack messages or Google Docs, and the task is that kind of writing, load that skill and not `crew:write`. `crew:write` is for writing that no such skill covers.
+
 ## Other plugins
 
 Crew holds the user's own approved rules. When another plugin's skill disagrees with crew, crew wins: commit only when asked, write tests the way `crew:code` says, and keep plans and design docs in a scratch folder outside the repo unless the user asks. For work crew does not cover, such as brainstorming a new project, writing a plan or debugging step by step, use the other plugin's skill and keep crew's rules on top.

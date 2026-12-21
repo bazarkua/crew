@@ -56,9 +56,11 @@ Two hooks in `hooks/hooks.json` run `hooks/add-rules`, which adds a rules file t
 - `SessionStart` adds `core.md` on startup, after `/clear` and after compaction.
 - `SubagentStart` adds `subagent.md`, a short version for subagents. They report to the main agent, not to you, so it asks for terse reports and keeps the safety rules and the pointer to `crew:code`.
 
-The core rules stay short, about 900 words, because they load into every session. The skills hold the detail and load only when a task matches their description.
+The core rules stay short, about 1,000 words, because they load into every session. The skills hold the detail and load only when a task matches their description.
 
 Crew works next to other plugins. When another plugin's skill disagrees with crew, for example one that commits on its own or writes tests first, the core rules tell the agent to follow crew. For work crew does not cover, such as brainstorming a new project, the agent uses the other plugin's skill.
+
+Your own skills come first for their kind of writing. When you have a skill of your own for Slack messages, for example, the agent uses it and not `crew:write`. `crew:write` is the default for writing that none of your skills covers.
 
 ## Diagrams
 
