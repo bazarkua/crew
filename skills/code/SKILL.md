@@ -121,6 +121,7 @@ def shortest_route(start: str, end: str) -> list[str]:
 
 - Only for behavior the change adds or fixes. A fix usually needs one. For a new feature, test the mistakes that would give wrong results, one test for each, usually five or fewer. Explain any extra ones in the report.
 - Put variants of one behavior in one parametrized test, and keep the fake data small.
+- Prove that the tests work: in a scratch copy, break each rule your code adds, one at a time. A test must fail each time. When none does, add that case to a test you have.
 - Not for the language, the libraries, or what the type checker already catches. No mocks unless asked.
 - Compare against literal expected values, not constants from the code under test.
 
@@ -185,20 +186,27 @@ Never relax the config, silence a whole file or weaken a test to get a pass. Whe
 
 - Read the whole change as a reviewer would. For each line: is it needed, is there a simpler way, is the name clear without context? When two versions both meet the requirement, the shorter one wins.
 - Check every fact in your comments, docs and tests against the real data: counts, formats, and claims that something never happens.
+- When the change rewrites data, rebuild the expected output from the raw input with separate code that changes only what the requirement asks, with no cleanup. Compare it with yours character by character, and look at every kind of difference, even one you made on purpose.
 - Run the checks again after your last edit. Report the commands, their results and any check you could not run. List every finding you silenced with its file, line and full reason, so the user can say if it is valid.
 - No playground file, debug print or leftover code in the change.
 
 ## Get one outside review
 
-You share the blind spots of the code you wrote, so one fresh agent reviews it before you call it done. Do this for a new feature, and for any change to how data is read, matched or written. Skip it for small fixes and for changes to docs or tests only. One agent on your own side is enough. Use the full `crew:review` setup only when the user asks.
+You share the blind spots of the code you wrote, so one fresh agent on your own side reviews the changes where a mistake costs most. Use the full `crew:review` setup only when the user asks.
 
-- Brief it as `crew:review` says: the requirement, the diff, the input files and how to run the code. Do not give it your reasoning or your results.
-- Ask it to do three things:
-  1. Check every fact in comments, docs and tests against the real input files.
-  2. Rebuild the expected output from the raw input with its own code, and compare it with yours.
-  3. Judge a random sample of real outputs one by one, picked with a fixed seed.
-- Check each finding once, fix the real ones, and run the checks again. One round only.
-- In the report, list each finding as fixed or rejected, with the reason, plus the reviewer's model and cost.
+| The change | Outside review |
+|---|---|
+| Adds a feature or a data source | Yes |
+| Changes which records match, merge or get dropped | Yes |
+| Anything else: a fix, a cleanup, a refactor, a new field, docs, tests | No, your own checks are enough |
+
+1. **Brief it** as `crew:review` says: the requirement, the diff, the input files and how to run the code. Do not give it your reasoning or your results. Ask it to:
+   - Check every fact in comments, docs and tests against the real input files.
+   - Rebuild the expected output from the raw input with its own code, changing only what the requirement asks. Report every difference from your output, even one that looks like a cleanup.
+   - Judge a random sample of real outputs one by one, picked with a fixed seed.
+2. **Keep working** on your own checks while it runs. Then wait for its finish notice or its report file, never for a fixed time.
+3. **Check each finding once**, fix the real ones, and run the checks again. One round only.
+4. **In the report**, list each finding as fixed or rejected, with the reason, plus the reviewer's model and cost.
 
 ## UI work
 
@@ -212,8 +220,13 @@ You share the blind spots of the code you wrote, so one fresh agent reviews it b
 
 ## The report
 
-- What changed and why, and what you left out on purpose. Give counts and reasons for any input data you left out.
-- The designs you compared, with run time and peak memory, and why this one won.
-- Three test numbers, kept apart: tests the repo already had, tests you added, and scratch checks that will not be committed.
-- A table of the repo's written rules that affected this task, with these columns: rule, where it is written, used or not, good or bad, why.
-- Any mistake you found in the repo, with its proof.
+Every report has these parts, in this order. Leave out a part that would be empty, except the last one.
+
+1. **What changed** and why, and what you left out on purpose. Give counts and reasons for any input data you left out.
+2. **Designs** you compared, with run time and peak memory, and why this one won.
+3. **Tests:** three numbers, kept apart: tests the repo already had, tests you added, and scratch checks that will not be committed.
+4. **Repo mistakes** you found, with their proof.
+5. **Repo rules:** the repo's written rules that affected this task. This table is required, also when you followed every rule. When there were none, write "none".
+
+   | Rule | Where | Used | Good or bad | Why |
+   |---|---|---|---|---|
