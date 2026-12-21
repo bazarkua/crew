@@ -21,6 +21,7 @@ Outside reviewers catch what the author missed. They work from the code and the 
 
 - Give the code or draft and the claims to check. Not your conclusions, severity ratings or reasoning.
 - At least one reviewer on each side runs the code: the tests, and a local server when there is one.
+- When the code turns input data into output, ask the reviewers to check the facts in comments against the data, rebuild the expected output from the raw input, and judge a random sample of outputs picked with a fixed seed.
 - Codex sends what it reads to OpenAI. Give it a clean copy with tracked files only (`git clone --shared`, then remove the copy's remote): no private docs, secrets or internal data, and nothing project memory says must stay out. Run it read-only in the background:
 
   ```

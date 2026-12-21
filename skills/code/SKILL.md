@@ -184,8 +184,21 @@ Never relax the config, silence a whole file or weaken a test to get a pass. Whe
 ## Review your own work
 
 - Read the whole change as a reviewer would. For each line: is it needed, is there a simpler way, is the name clear without context? When two versions both meet the requirement, the shorter one wins.
+- Check every fact in your comments, docs and tests against the real data: counts, formats, and claims that something never happens.
 - Run the checks again after your last edit. Report the commands, their results and any check you could not run. List every finding you silenced with its file, line and full reason, so the user can say if it is valid.
 - No playground file, debug print or leftover code in the change.
+
+## Get one outside review
+
+You share the blind spots of the code you wrote, so one fresh agent reviews it before you call it done. Do this for a new feature, and for any change to how data is read, matched or written. Skip it for small fixes and for changes to docs or tests only. One agent on your own side is enough. Use the full `crew:review` setup only when the user asks.
+
+- Brief it as `crew:review` says: the requirement, the diff, the input files and how to run the code. Do not give it your reasoning or your results.
+- Ask it to do three things:
+  1. Check every fact in comments, docs and tests against the real input files.
+  2. Rebuild the expected output from the raw input with its own code, and compare it with yours.
+  3. Judge a random sample of real outputs one by one, picked with a fixed seed.
+- Check each finding once, fix the real ones, and run the checks again. One round only.
+- In the report, list each finding as fixed or rejected, with the reason, plus the reviewer's model and cost.
 
 ## UI work
 
